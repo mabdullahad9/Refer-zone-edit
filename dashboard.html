@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#060816">
+    <title>Refer-Zone | Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase v8 SDKs (Matching your Login page) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00f7ff;
+            --secondary: #7b2cff;
+            --success: #00ffae;
+            --warning: #ffb800;
+            --dark: #060816;
+            --card: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            min-height: 100vh;
+            background: #060816;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Background Glows matching Login Page */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at top right, rgba(0, 247, 255, 0.15), transparent 35%),
+                radial-gradient(circle at bottom left, rgba(123, 44, 255, 0.18), transparent 35%);
+            z-index: -2;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            animation: dashboardLoad .6s ease;
+        }
+
+        @keyframes dashboardLoad {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Adsterra Spaces */
+        .ad-banner-space {
+            width: 100%;
+            min-height: 50px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+        }
+
+        /* Premium Profile Header */
+        .header-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            padding: 22px 20px;
+            border-radius: 24px;
+            box-shadow: 0 0 20px rgba(0, 247, 255, 0.05);
+        }
+
+        .header-card h2 {
+            font-size: 13px;
+            font-weight: 400;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-card h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            color: white;
+            margin-top: 4px;
+            text-shadow: 0 0 10px rgba(0, 247, 255, 0.3);
+        }
+
+        /* Stats Grid System */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            padding: 18px 16px;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .stat-box p {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            margin-top: 8px;
+        }
+
+        .invest-box { border-left: 3px solid var(--secondary); }
+        .invest-box h3 { color: #b983ff; }
+
+        .earning-box { border-left: 3px solid var(--success); }
+        .earning-box h3 { color: var(--success); }
+
+        /* Navigation Menu Cards */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .menu-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            padding: 22px 15px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 247, 255, 0.15);
+        }
+
+        .menu-card:active {
+            transform: scale(0.96);
+        }
+
+        .menu-card .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 8px rgba(0, 247, 255, 0.2));
+        }
+
+        .menu-card span {
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+            letter-spacing: 0.5px;
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 61, 110, 0.3);
+            color: #ff6b8f;
+            padding: 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 61, 110, 0.1);
+            border-color: #ff3d6e;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Adsterra Top Banner Space -->
+        <div class="ad-banner-space">
+            <!-- Paste Adsterra Code Here -->
+            <span>Adsterra Native Banner (Top Ad Space)</span>
+        </div>
+
+        <!-- User Identity Module -->
+        <div class="header-card">
+            <h2>Welcome Back</h2>
+            <h1 id="user-name">LOADING...</h1>
+        </div>
+
+        <!-- Financial Columns Ledger Info -->
+        <div class="stats-grid">
+            <div class="stat-box invest-box">
+                <p>Total Investment</p>
+                <h3 id="total-investment">Rs. 0</h3>
+            </div>
+            <div class="stat-box earning-box">
+                <p>Total Earning</p>
+                <h3 id="total-earning">Rs. 0</h3>
+            </div>
+        </div>
+
+        <!-- Navigation Matrix Hub -->
+        <div class="menu-grid">
+            <div class="menu-card" onclick="window.location.href='leaderboard.html'">
+                <div class="icon">🏆</div>
+                <span>LEADERBOARD</span>
+            </div>
+            <div class="menu-card" onclick="window.location.href='task.html'">
+                <div class="icon">🎯</div>
+                <span>DAILY TASK</span>
+            </div>
+        </div>
+
+        <!-- Adsterra Bottom Banner Space -->
+        <div class="ad-banner-space">
+            <!-- Paste Adsterra Code Here -->
+            <span>Adsterra Display Banner (Bottom Ad Space)</span>
+        </div>
+
+        <!-- System Logout Link -->
+        <div class="logout-btn" onclick="logoutUser()">
+            Secure Sign Out Node
+        </div>
+
+    </div>
+
+    <script>
+        /* Same Config Layer */
+        const firebaseConfig = {
+            apiKey: "AIzaSyDkc84Awm5Jv6S886jeztxVX-ISq7gNlpE",
+            authDomain: "refer-zone-213bf.firebaseapp.com",
+            projectId: "refer-zone-213bf",
+            storageBucket: "refer-zone-213bf.firebasestorage.app",
+            messagingSenderId: "985924046754",
+            appId: "1:985924046754:web:95a33081ec1029792cacfb",
+            measurementId: "G-EW3Q3QYYH1"
+        };
+
+        // Initialize Engine
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore(); // Firestore instance active
+
+        // Session Sync Controller
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // Fetch user document from Firestore
+                db.collection("users").doc(user.uid).onSnapshot((doc) => {
+                    if (doc.exists) {
+                        const userData = doc.data();
+                        
+                        // Map values dynamically to Cyber UI
+                        document.getElementById('user-name').innerText = (userData.name || "USER NODE").toUpperCase();
+                        
+                        // login page balance tracking use krta hai (signup pr Rs.10 setup hwa hai)
+                        // isko total earning bolskty hain, or investment value mapping dynamic krty hain
+                        document.getElementById('total-earning').innerText = "Rs. " + (userData.balance || 0);
+                        document.getElementById('total-investment').innerText = "Rs. " + (userData.investment || 0);
+                    } else {
+                        document.getElementById('user-name').innerText = user.displayName ? user.displayName.toUpperCase() : "USER NODE";
+                    }
+                }, (error) => {
+                    console.error("Data Fetch Error: ", error);
+                });
+            } else {
+                // Safe relocation to login if unauthorized
+                window.location.href = "login.html";
+            }
+        });
+
+        // Logout Module
+        function logoutUser() {
+            auth.signOut().then(() => {
+                window.location.href = "login.html";
+            });
+        }
+    </script>
+</body>
+</html>
